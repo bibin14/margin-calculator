@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Margin Calculator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 32px 16px;
+      color: #e2e8f0;
+    }
+
+    .card {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 36px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+      border: 1px solid #334155;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: -0.3px;
+    }
+
+    h1 span {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: #64748b;
+      letter-spacing: 0;
+      margin-top: 1px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #64748b;
+      margin-bottom: 14px;
+      margin-top: 26px;
+    }
+
+    .section-label:first-of-type { margin-top: 0; }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .input-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .prefix, .suffix {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .prefix { left: 12px; }
+    .suffix { right: 12px; }
+
+    input[type="number"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 36px 10px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #f1f5f9;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+    }
+
+    input[type="number"].has-prefix {
+      padding-left: 28px;
+    }
+
+    input[type="number"].has-suffix {
+      padding-right: 36px;
+    }
+
+    .gst-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      border: 1px solid #334155;
+    }
+
+    .gst-row label { font-size: 13px; color: #94a3b8; margin: 0; flex: 1; }
+
+    .gst-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #gstRate {
+      width: 64px;
+      padding: 6px 28px 6px 10px;
+      font-size: 14px;
+    }
+
+    .divider {
+      height: 1px;
+      background: #334155;
+      margin: 24px 0;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .result-card {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid #334155;
+      transition: border-color 0.2s;
+    }
+
+    .result-card.highlight {
+      border-color: #6366f1;
+      background: rgba(99,102,241,0.08);
+    }
+
+    .result-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .result-label {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: -0.5px;
+    }
+
+    .result-value.green { color: #34d399; }
+    .result-value.amber { color: #fbbf24; }
+    .result-value.red   { color: #f87171; }
+    .result-value.blue  { color: #60a5fa; }
+    .result-value.purple{ color: #a78bfa; }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .badge.good  { background: rgba(52,211,153,0.15); color: #34d399; }
+    .badge.warn  { background: rgba(251,191,36,0.15);  color: #fbbf24; }
+    .badge.bad   { background: rgba(248,113,113,0.15); color: #f87171; }
+
+    .discount-section {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 4px;
+    }
+
+    .discount-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .discount-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .discount-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .toggle-btn {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6366f1;
+      background: rgba(99,102,241,0.15);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .toggle-btn:hover { background: rgba(99,102,241,0.25); }
+
+    .discount-body {
+      margin-top: 16px;
+    }
+
+    .discount-body.hidden { display: none; }
+
+    .discount-results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .disc-result {
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 12px 14px;
+      border: 1px solid #334155;
+    }
+
+    .disc-result-label {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+
+    .disc-result-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .disc-result-value.green { color: #34d399; }
+    .disc-result-value.amber { color: #fbbf24; }
+    .disc-result-value.red   { color: #f87171; }
+
+    .btn-clear {
+      width: 100%;
+      margin-top: 24px;
+      background: transparent;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-clear:hover { border-color: #6366f1; color: #a5b4fc; }
+
+    .empty-state {
+      font-size: 13px;
+      color: #475569;
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    /* GST toggle pill */
+    .gst-toggle {
+      display: flex;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+      margin-bottom: 14px;
+    }
+
+    .gst-toggle button {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: transparent;
+      color: #64748b;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .gst-toggle button.active {
+      background: #6366f1;
+      color: #fff;
+    }
+
+    .sell-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 0;
+    }
+
+    .sell-field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .derived-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 5px;
+      background: rgba(99,102,241,0.15);
+      color: #818cf8;
+      vertical-align: middle;
+    }
+
+    input.derived {
+      border-style: dashed;
+      color: #818cf8 !important;
+      border-color: #4338ca;
+      background: rgba(99,102,241,0.05);
+    }
+
+    input.derived:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="logo">
+    <div class="logo-icon">%</div>
+    <h1>Margin Calculator <span>Cost &amp; Sell Price Analysis</span></h1>
+  </div>
+
+  <!-- GST Rate -->
+  <div class="gst-row">
+    <label>GST Rate</label>
+    <div class="gst-input-wrap">
+      <div class="input-wrap">
+        <input type="number" id="gstRate" class="has-suffix" value="10" min="0" max="100" step="0.1" />
+        <span class="suffix">%</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-label">Price Entry</p>
+
+  <!-- Sell price mode toggle -->
+  <div class="gst-toggle">
+    <button id="btnExGST" class="active" onclick="setSellMode('ex')">Enter Sell Price ex GST</button>
+    <button id="btnIncGST" onclick="setSellMode('inc')">Enter Sell Price inc GST</button>
+  </div>
+
+  <div class="sell-fields">
+    <div class="sell-field-wrap">
+      <label>Cost Price (ex GST)</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="number" id="costPrice" class="has-prefix" placeholder="0.00" min="0" step="0.01" />
+      </div>
+    </div>
+
+    <!-- ex GST sell field -->
+    <div class="sell-field-wrap" id="wrapSellEx">
+      <label id="labelSellEx">Sell Price (ex GST)</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="number" id="sellPriceEx" class="has-prefix" placeholder="0.00" min="0" step="0.01" />
+      </div>
+    </div>
+
+    <!-- inc GST sell field -->
+    <div class="sell-field-wrap" id="wrapSellInc" style="display:none">
+      <label id="labelSellInc">Sell Price (inc GST)</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="number" id="sellPriceInc" class="has-prefix" placeholder="0.00" min="0" step="0.01" />
+      </div>
+    </div>
+  </div>
+
+  <!-- derived read-only pair shown below -->
+  <div class="sell-fields" style="margin-top:10px" id="derivedRow">
+    <div></div>
+    <div class="sell-field-wrap" id="wrapDerived">
+      <label id="labelDerived">Sell Price (inc GST) <span class="derived-tag">calculated</span></label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="number" id="sellDerived" class="has-prefix derived" placeholder="—" readonly tabindex="-1" />
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <p class="section-label">Results</p>
+
+  <div id="resultsArea">
+    <p class="empty-state">Enter cost &amp; sell price above to see results</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Discount Section -->
+  <div class="discount-section">
+    <div class="discount-header" onclick="toggleDiscount()">
+      <div class="discount-header-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span class="discount-title">Apply Discount to Sell Price (inc GST)</span>
+      </div>
+      <button class="toggle-btn" id="toggleLabel">Show</button>
+    </div>
+
+    <div class="discount-body hidden" id="discountBody">
+      <div class="field">
+        <label>Discount %</label>
+        <div class="input-wrap">
+          <input type="number" id="discountPct" class="has-suffix" placeholder="0.00" min="0" max="100" step="0.01" />
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div id="discountResults"></div>
+    </div>
+  </div>
+
+  <button class="btn-clear" onclick="clearAll()">Clear All</button>
+</div>
+
+<script>
+  let sellMode = 'ex'; // 'ex' or 'inc'
+  let discountOpen = false;
+
+  // Wire up inputs
+  ['costPrice','sellPriceEx','sellPriceInc','gstRate','discountPct']
+    .forEach(id => document.getElementById(id).addEventListener('input', calculate));
+
+  function setSellMode(mode) {
+    sellMode = mode;
+    // toggle active button
+    document.getElementById('btnExGST').classList.toggle('active', mode === 'ex');
+    document.getElementById('btnIncGST').classList.toggle('active', mode === 'inc');
+    // show/hide the active input field
+    document.getElementById('wrapSellEx').style.display  = mode === 'ex'  ? '' : 'none';
+    document.getElementById('wrapSellInc').style.display = mode === 'inc' ? '' : 'none';
+    // update derived label
+    document.getElementById('labelDerived').innerHTML =
+      mode === 'ex'
+        ? 'Sell Price (inc GST) <span class="derived-tag">calculated</span>'
+        : 'Sell Price (ex GST) <span class="derived-tag">calculated</span>';
+    // clear the non-active input so stale values don't carry over
+    if (mode === 'ex')  document.getElementById('sellPriceInc').value = '';
+    if (mode === 'inc') document.getElementById('sellPriceEx').value  = '';
+    document.getElementById('sellDerived').value = '';
+    calculate();
+  }
+
+  function toggleDiscount() {
+    discountOpen = !discountOpen;
+    document.getElementById('discountBody').classList.toggle('hidden', !discountOpen);
+    document.getElementById('toggleLabel').textContent = discountOpen ? 'Hide' : 'Show';
+    calculate();
+  }
+
+  function fmt(n) {
+    return '$' + n.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtPct(n) { return n.toFixed(2) + '%'; }
+
+  function marginColor(m) {
+    if (m >= 20) return 'green';
+    if (m >= 10) return 'amber';
+    return 'red';
+  }
+
+  function badgeClass(m) {
+    if (m >= 20) return 'good';
+    if (m >= 10) return 'warn';
+    return 'bad';
+  }
+
+  function badgeLabel(m) {
+    if (m >= 20) return 'Healthy';
+    if (m >= 10) return 'Low';
+    return 'At Risk';
+  }
+
+  function calculate() {
+    const cost = parseFloat(document.getElementById('costPrice').value);
+    const gst  = parseFloat(document.getElementById('gstRate').value) || 0;
+    const area = document.getElementById('resultsArea');
+    const gstMult = 1 + gst / 100;
+
+    // Resolve sell ex/inc from the active mode
+    let sellExGST, sellIncGST;
+    if (sellMode === 'ex') {
+      sellExGST  = parseFloat(document.getElementById('sellPriceEx').value);
+      if (!isNaN(sellExGST) && sellExGST >= 0) {
+        sellIncGST = sellExGST * gstMult;
+        document.getElementById('sellDerived').value = sellIncGST.toFixed(2);
+      } else {
+        document.getElementById('sellDerived').value = '';
+      }
+    } else {
+      sellIncGST = parseFloat(document.getElementById('sellPriceInc').value);
+      if (!isNaN(sellIncGST) && sellIncGST >= 0) {
+        sellExGST = sellIncGST / gstMult;
+        document.getElementById('sellDerived').value = sellExGST.toFixed(2);
+      } else {
+        document.getElementById('sellDerived').value = '';
+      }
+    }
+
+    if (isNaN(cost) || isNaN(sellExGST) || cost < 0 || sellExGST < 0) {
+      area.innerHTML = '<p class="empty-state">Enter cost &amp; sell price above to see results</p>';
+      document.getElementById('discountResults').innerHTML = '';
+      return;
+    }
+
+    const profit = sellExGST - cost;
+    const markup = cost > 0 ? (profit / cost) * 100 : 0;
+    const margin = sellExGST > 0 ? (profit / sellExGST) * 100 : 0;
+    const mc = marginColor(margin);
+    const bc = badgeClass(margin);
+    const bl = badgeLabel(margin);
+
+    area.innerHTML = `
+      <div class="results-grid">
+        <div class="result-card highlight" style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <div class="result-label">Sell Price (ex GST)</div>
+            <div class="result-value blue">${fmt(sellExGST)}</div>
+          </div>
+          <div>
+            <div class="result-label">Sell Price (inc GST)</div>
+            <div class="result-value purple">${fmt(sellIncGST)}</div>
+          </div>
+        </div>
+        <div class="result-card">
+          <div class="result-label">Gross Profit (ex GST)</div>
+          <div class="result-value ${profit >= 0 ? 'green' : 'red'}">${fmt(profit)}</div>
+        </div>
+        <div class="result-card">
+          <div class="result-label">GST Collected</div>
+          <div class="result-value purple">${fmt(sellIncGST - sellExGST)}</div>
+        </div>
+        <div class="result-card">
+          <div class="result-label">Markup %</div>
+          <div class="result-value amber">${fmtPct(markup)}</div>
+        </div>
+        <div class="result-card">
+          <div class="result-label">Margin %</div>
+          <div class="result-value ${mc}">
+            ${fmtPct(margin)}
+            <span class="badge ${bc}">${bl}</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Discount calc
+    if (discountOpen) {
+      const disc  = parseFloat(document.getElementById('discountPct').value);
+      const dArea = document.getElementById('discountResults');
+
+      if (isNaN(disc) || disc < 0 || disc > 100) {
+        dArea.innerHTML = '<p class="empty-state" style="margin-top:12px">Enter a discount % to see impact</p>';
+        return;
+      }
+
+      const discSellIncGST = sellIncGST * (1 - disc / 100);
+      const discSellExGST  = discSellIncGST / gstMult;
+      const discProfit     = discSellExGST - cost;
+      const discMargin     = discSellExGST > 0 ? (discProfit / discSellExGST) * 100 : 0;
+      const discMarkup     = cost > 0 ? (discProfit / cost) * 100 : 0;
+      const dmc = marginColor(discMargin);
+      const dbc = badgeClass(discMargin);
+      const dbl = badgeLabel(discMargin);
+      const savings = sellIncGST - discSellIncGST;
+
+      dArea.innerHTML = `
+        <div class="discount-results">
+          <div class="disc-result" style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div>
+              <div class="disc-result-label">Discounted Price (ex GST)</div>
+              <div class="disc-result-value">${fmt(discSellExGST)}</div>
+            </div>
+            <div>
+              <div class="disc-result-label">Discounted Price (inc GST)</div>
+              <div class="disc-result-value blue">${fmt(discSellIncGST)} <span style="font-size:11px;color:#64748b">saves ${fmt(savings)}</span></div>
+            </div>
+          </div>
+          <div class="disc-result">
+            <div class="disc-result-label">Gross Profit</div>
+            <div class="disc-result-value ${discProfit >= 0 ? 'green' : 'red'}">${fmt(discProfit)}</div>
+          </div>
+          <div class="disc-result">
+            <div class="disc-result-label">Markup % (after disc)</div>
+            <div class="disc-result-value amber">${fmtPct(discMarkup)}</div>
+          </div>
+          <div class="disc-result" style="grid-column:1/-1">
+            <div class="disc-result-label">Margin % (after disc)</div>
+            <div class="disc-result-value ${dmc}">
+              ${fmtPct(discMargin)}
+              <span class="badge ${dbc}" style="font-size:9px">${dbl}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function clearAll() {
+    ['costPrice','sellPriceEx','sellPriceInc','discountPct'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('gstRate').value = '10';
+    document.getElementById('sellDerived').value = '';
+    document.getElementById('resultsArea').innerHTML = '<p class="empty-state">Enter cost &amp; sell price above to see results</p>';
+    document.getElementById('discountResults').innerHTML = '';
+  }
+</script>
+</body>
+</html>
